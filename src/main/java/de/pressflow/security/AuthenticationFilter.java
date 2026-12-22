@@ -36,7 +36,7 @@ public class AuthenticationFilter extends HttpFilter {
         String page = request.getServletPath();
 
         // Login-Seite sowie CSS/JavaScript-Ressourcen sind ohne Anmeldung erreichbar
-        if (isPublic(request, page)) {
+        if (isPublic(page)) {
             chain.doFilter(request, response);
             return;
         }
@@ -54,9 +54,14 @@ public class AuthenticationFilter extends HttpFilter {
         chain.doFilter(request, response);
     }
 
-    // Prüft, ob die angefragte Seite ohne Anmeldung aufgerufen werden darf
-    private boolean isPublic(HttpServletRequest request, String page) {
+    /**
+     * Prüft, ob die angefragte Seite ohne Anmeldung aufgerufen werden darf.
+     * Geprüft wird der vom Server bereits normalisierte Pfad (getServletPath), nicht die rohe URL:
+     * Sonst würde z. B. "/jakarta.faces.resource/../users.xhtml" als Ressource gelten,
+     * obwohl der Server danach die Benutzerverwaltung ausliefert.
+     */
+    private boolean isPublic(String page) {
         return LOGIN_PAGE.equals(page)
-                || request.getRequestURI().contains(ResourceHandler.RESOURCE_IDENTIFIER);
+                || page.startsWith(ResourceHandler.RESOURCE_IDENTIFIER + "/");
     }
 }

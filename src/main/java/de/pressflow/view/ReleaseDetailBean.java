@@ -97,9 +97,16 @@ public class ReleaseDetailBean extends MessageSupport implements Serializable {
             keepMessagesAfterRedirect();
             return "/release.xhtml?faces-redirect=true&id=" + release.getId();
         }
-        pressReleaseService.updateContent(release);
-        reload();
-        info("Die Änderungen wurden gespeichert.");
+        try {
+            // Der WorkflowService prüft gegen den aktuellen Status in der Datenbank
+            workflowService.updateContent(release, currentUser());
+            reload();
+            info("Die Änderungen wurden gespeichert.");
+        } catch (WorkflowException e) {
+            // Status hat sich inzwischen geändert: aktuellen Stand anzeigen, Eingaben verwerfen
+            reload();
+            error(e.getMessage());
+        }
         return null;
     }
 

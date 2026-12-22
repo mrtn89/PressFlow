@@ -125,6 +125,66 @@ class WorkflowServiceTest {
         assertThrows(WorkflowException.class, () -> workflow.requestRevision(release, reviewer, "  "));
     }
 
+    @Test
+    void contentIsSavedWhenStoredStatusIsEditable() {
+        FakePressReleaseService store = new FakePressReleaseService(ReleaseStatus.ENTWURF);
+        release.setStatus(ReleaseStatus.ENTWURF);
+
+        new WorkflowService(store, null).updateContent(release, author);
+
+        assertTrue(store.updated);
+    }
+
+    @Test
+    void staleViewCannotOverwriteReleaseUnderReview() {
+        // Seite wurde im Entwurf geöffnet, inzwischen ist die Mitteilung eingereicht
+        FakePressReleaseService store = new FakePressReleaseService(ReleaseStatus.IN_PRUEFUNG);
+        release.setStatus(ReleaseStatus.ENTWURF);
+
+        WorkflowService service = new WorkflowService(store, null);
+        assertThrows(WorkflowException.class, () -> service.updateContent(release, author));
+        assertFalse(store.updated);
+    }
+
+    @Test
+    void staleViewCannotOverwriteApprovedReleaseEvenAsAdmin() {
+        FakePressReleaseService store = new FakePressReleaseService(ReleaseStatus.FREIGEGEBEN);
+        release.setStatus(ReleaseStatus.ENTWURF);
+
+        WorkflowService service = new WorkflowService(store, null);
+        assertThrows(WorkflowException.class, () -> service.updateContent(release, admin));
+        assertFalse(store.updated);
+    }
+
+    // Ersetzt den Datenzugriff: liefert einen gespeicherten Stand mit festem Status
+    // und merkt sich, ob Inhalte gespeichert wurden
+    private class FakePressReleaseService extends PressReleaseService {
+
+        private static final long serialVersionUID = 1L;
+
+        private final ReleaseStatus storedStatus;
+        private boolean updated;
+
+        FakePressReleaseService(ReleaseStatus storedStatus) {
+            this.storedStatus = storedStatus;
+        }
+
+        @Override
+        public PressRelease find(Long id) {
+            PressRelease stored = new PressRelease();
+            stored.setId(id);
+            stored.setAuthor(author);
+            stored.setReviewer(reviewer);
+            stored.setStatus(storedStatus);
+            return stored;
+        }
+
+        @Override
+        public void updateContent(PressRelease changedRelease) {
+            updated = true;
+        }
+    }
+
     private User user(Long id, Role role) {
         User user = new User();
         user.setId(id);

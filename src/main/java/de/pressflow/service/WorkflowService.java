@@ -28,6 +28,16 @@ public class WorkflowService implements Serializable {
     @Inject
     private UserService userService;
 
+    // Für CDI
+    public WorkflowService() {
+    }
+
+    // Für Unit-Tests: Services direkt übergeben, ohne CDI-Container
+    WorkflowService(PressReleaseService pressReleaseService, UserService userService) {
+        this.pressReleaseService = pressReleaseService;
+        this.userService = userService;
+    }
+
     // ---------------------------------------------------------------
     // Berechtigungen (ohne Datenbankzugriff, dadurch einfach testbar)
     // ---------------------------------------------------------------
@@ -73,6 +83,19 @@ public class WorkflowService implements Serializable {
     // ---------------------------------------------------------------
     // Prozessschritte
     // ---------------------------------------------------------------
+
+    /**
+     * Speichert geänderte Inhalte (Titel, Lead, Text).
+     * Geprüft wird gegen den aktuell gespeicherten Status, nicht gegen den Stand beim Öffnen der Seite:
+     * Wurde die Pressemitteilung inzwischen eingereicht oder freigegeben, wird nichts überschrieben.
+     */
+    public void updateContent(PressRelease changedRelease, User user) {
+        PressRelease current = pressReleaseService.find(changedRelease.getId());
+        if (current == null || !canEdit(current, user)) {
+            throw new WorkflowException("Die Pressemitteilung kann in ihrem aktuellen Status nicht bearbeitet werden.");
+        }
+        pressReleaseService.updateContent(changedRelease);
+    }
 
     // Redaktion reicht die Pressemitteilung bei einer Fachprüfer:in ein
     public void submitForReview(PressRelease release, Long reviewerId, User user, String note) {
