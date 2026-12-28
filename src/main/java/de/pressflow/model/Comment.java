@@ -28,16 +28,13 @@ public class Comment implements Serializable {
     @JoinColumn(name = "press_release_id")
     private PressRelease pressRelease;
 
-    // Verfasser:in des Kommentars
     @ManyToOne(optional = false)
     @JoinColumn(name = "author_id")
     private User author;
 
-    // Kommentartext
     @Column(name = "comment_text", nullable = false, length = 2000)
     private String text;
 
-    // Erstellungszeitpunkt
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 

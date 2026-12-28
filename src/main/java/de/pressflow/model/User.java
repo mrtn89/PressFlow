@@ -22,15 +22,13 @@ public class User implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Anmeldename, muss eindeutig sein
     @Column(nullable = false, unique = true, length = 50)
     private String username;
 
-    // Vollständiger Name für die Anzeige
     @Column(nullable = false, length = 100)
     private String fullName;
 
-    // Abteilung, z. B. Technik oder Finanzen (wichtig für die Auswahl der Fachprüfung)
+    // Abteilung hilft der Redaktion dabei zu prüfen, wer fachlich geeignet ist.
     @Column(length = 100)
     private String department;
 
@@ -39,11 +37,11 @@ public class User implements Serializable {
     @Column(nullable = false, length = 30)
     private Role role = Role.REDAKTEUR;
 
-    // Gehashtes Passwort, niemals im Klartext speichern
+    // Gehashtes Passwort
     @Column(nullable = false, length = 200)
     private String passwordHash;
 
-    // Name mit Abteilung, z. B. für Auswahllisten
+    // Ergänzt den vollständigen Namen des Benutzers um die Abteilung.
     public String getNameWithDepartment() {
         if (department == null || department.isBlank()) {
             return fullName;

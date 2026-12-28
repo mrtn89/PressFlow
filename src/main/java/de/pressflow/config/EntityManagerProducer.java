@@ -25,7 +25,11 @@ public class EntityManagerProducer implements Serializable {
     // Zentrale Factory für EntityManager-Instanzen
     private volatile EntityManagerFactory entityManagerFactory;
 
-    // Lazy Initialisierung der Factory beim ersten Zugriff
+    /**
+     * Verzögert die Initialisierung der Factory beim ersten Zugriff.
+     * Dies verhindert Initialisierungsprobleme zwischen Hibernate, CDI und TomEE beim Start.
+     * synchronized stellt sicher, dass sie auch bei parallelen Zugriffen nur einmal entsteht.
+     */
     private EntityManagerFactory getEntityManagerFactory() {
         if (entityManagerFactory == null) {
             synchronized (this) {

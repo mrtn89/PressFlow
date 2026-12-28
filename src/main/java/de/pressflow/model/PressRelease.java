@@ -26,38 +26,31 @@ public class PressRelease implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Überschrift der Pressemitteilung
     @Column(nullable = false, length = 200)
     private String title;
 
-    // Kurzer Einleitungstext (Lead), fasst die Kernaussage zusammen.
-    // Spaltenname bewusst nicht "lead", da LEAD in MySQL 8 ein reserviertes Wort ist.
+    // Kurzer Einleitungstext (Lead).
+    // Spaltenname heißt nicht "lead", da LEAD in MySQL 8 ein reserviertes Wort ist.
     @Column(name = "lead_text", length = 1000)
     private String lead;
 
-    // Haupttext; Absätze werden durch Leerzeilen getrennt.
-    // Die Länge muss angegeben werden: Ohne Angabe legt Hibernate unter MySQL nur eine
-    // TINYTEXT-Spalte (255 Zeichen) an. Ab 65.536 Zeichen wird daraus MEDIUMTEXT.
+    // Haupttext. Absätze werden durch Leerzeilen getrennt.
     @Lob
     @Column(nullable = false, length = 100_000)
     private String body;
 
-    // Aktueller Status im Freigabeprozess
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private ReleaseStatus status = ReleaseStatus.ENTWURF;
 
-    // Verfasser:in (Redaktion)
     @ManyToOne(optional = false)
     @JoinColumn(name = "author_id")
     private User author;
 
-    // Zuständige Fachprüfer:in, wird beim Einreichen festgelegt
     @ManyToOne
     @JoinColumn(name = "reviewer_id")
     private User reviewer;
 
-    // Erstellungszeitpunkt
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 

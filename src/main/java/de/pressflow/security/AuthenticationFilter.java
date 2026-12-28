@@ -13,8 +13,8 @@ import java.io.IOException;
 
 /**
  * Schützt alle Seiten der Anwendung.
- * Nicht angemeldete Zugriffe werden auf die Login-Seite umgeleitet,
- * die Benutzerverwaltung ist nur für Administrator:innen erreichbar.
+ * Nicht angemeldete Zugriffe werden auf die Login-Seite umgeleitet.
+ * Die Benutzerverwaltung ist nur für Administrator:innen erreichbar.
  */
 @WebFilter(urlPatterns = "*.xhtml")
 public class AuthenticationFilter extends HttpFilter {
@@ -56,9 +56,8 @@ public class AuthenticationFilter extends HttpFilter {
 
     /**
      * Prüft, ob die angefragte Seite ohne Anmeldung aufgerufen werden darf.
-     * Geprüft wird der vom Server bereits normalisierte Pfad (getServletPath), nicht die rohe URL:
-     * Sonst würde z. B. "/jakarta.faces.resource/../users.xhtml" als Ressource gelten,
-     * obwohl der Server danach die Benutzerverwaltung ausliefert.
+     * Geprüft wird der vom Server bereits normalisierte Pfad (getServletPath),
+     * damit der Login nicht über Pfade wie "/jakarta.faces.resource/../users.xhtml" umgangen werden kann.
      */
     private boolean isPublic(String page) {
         return LOGIN_PAGE.equals(page)

@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * Eintrag in der Statushistorie einer Pressemitteilung.
- * Macht nachvollziehbar, wer wann welchen Schritt ausgeführt hat.
+ * Soll Änderungen nachvollziehbar machen.
  */
 @Entity
 @Table(name = "status_changes")
@@ -38,12 +38,10 @@ public class StatusChange implements Serializable {
     @Column(length = 30)
     private ReleaseStatus oldStatus;
 
-    // Neuer Status
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private ReleaseStatus newStatus;
 
-    // Person, die den Statuswechsel ausgelöst hat
     @ManyToOne(optional = false)
     @JoinColumn(name = "changed_by_id")
     private User changedBy;
@@ -52,7 +50,7 @@ public class StatusChange implements Serializable {
     @Column(length = 2000)
     private String note;
 
-    // Zeitpunkt des Statuswechsels
+
     @Column(nullable = false)
     private LocalDateTime changedAt = LocalDateTime.now();
 

@@ -64,7 +64,7 @@ public class UserService extends AbstractService {
     }
 
     /**
-     * Legt beim ersten Start Demo-Benutzer:innen für jede Rolle an,
+     * Legt beim ersten Anmeldeversuch alle Demo-Konten an, sofern noch keine Benutzer:innen existieren,
      * damit die Anwendung sofort ausprobiert werden kann.
      */
     public void createDemoUsersIfEmpty() {
